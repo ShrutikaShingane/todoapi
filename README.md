@@ -1,68 +1,80 @@
-# Todo REST API
+# Todo REST API — Pagination and Sorting
 
-## Project Description
-Todo REST API is a Spring Boot application that allows users to create, view, update, and delete Todo tasks. It also provides an endpoint to mark a task as completed.
+A Spring Boot REST API that manages todo items and supports pagination, sorting, and optional title search using Spring Data JPA Specifications.
 
-## Technologies Used
-- Java
+## Technologies
+- Java 17
 - Spring Boot
 - Spring Web
-- Jakarta Validation
+- Spring Data JPA
+- H2 in-memory database
 - Maven
-- REST API
+- Bean Validation
 
-## Features
-- Create a new Todo
-- Get all Todos
-- Get a Todo by ID
-- Update an existing Todo
-- Delete a Todo
-- Mark a Todo as completed
-- Validate Todo input
-- Handle validation errors
-- Return appropriate HTTP status codes
+## Run the project
+1. Open the project in Eclipse or another Java IDE as an existing Maven project.
+2. Make sure Java 17 is configured.
+3. Run `TodoapiApplication.java`.
+4. The API starts at `http://localhost:8080`.
 
-## API Endpoints
+The H2 database is in memory, so records reset when the application restarts.
 
-| Method | Endpoint | Description |
+## API endpoints
+
+| Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/todos` | Create a Todo |
-| GET | `/api/todos` | Get all Todos |
-| GET | `/api/todos/{id}` | Get a Todo by ID |
-| PUT | `/api/todos/{id}` | Update a Todo |
-| DELETE | `/api/todos/{id}` | Delete a Todo |
-| PATCH | `/api/todos/{id}/complete` | Mark a Todo as completed |
+| GET | `/api/todos` | Get todos with pagination and sorting |
+| GET | `/api/todos/{id}` | Get one todo |
+| POST | `/api/todos` | Create a todo |
+| PUT | `/api/todos/{id}` | Update a todo |
+| DELETE | `/api/todos/{id}` | Delete a todo |
 
-## How to Run the Project
+### Pagination and sorting
+Example:
+`GET http://localhost:8080/api/todos?page=0&size=5&sortBy=title&direction=asc`
 
-1. Clone or download this repository.
-2. Import the project into Eclipse as an existing Maven project.
-3. Make sure Java and Maven are configured.
-4. Run `TodoapiApplication.java` as a Java Application.
-5. The application runs at `http://localhost:8080`.
+Parameters:
+- `page`: zero-based page number (default `0`)
+- `size`: number of records per page (default `10`, maximum `100`)
+- `sortBy`: `id`, `title`, `description`, `completed`, or `createdAt` (default `id`)
+- `direction`: `asc` or `desc` (default `asc`)
+- `search`: optional text to search in todo titles
 
-## Example JSON Request
+Example:
+`GET http://localhost:8080/api/todos?page=0&size=10&sortBy=createdAt&direction=desc&search=study`
 
+Response includes content and page information such as `totalElements`, `totalPages`, `number`, and `size`.
+
+### Create a todo
+Send a POST request to `/api/todos` with JSON:
 ```json
 {
-  "title": "Learn Spring Boot",
-  "description": "Complete Todo REST API"
-}
-```
-
-## Example Response
-
-```json
-{
-  "id": 1,
-  "title": "Learn Spring Boot",
-  "description": "Complete Todo REST API",
+  "title": "Study Spring Boot",
+  "description": "Practice pagination",
   "completed": false
 }
 ```
 
-## Data Storage
-This project currently stores Todo tasks in memory. Data is reset when the application restarts.
+### Sample pagination response
+```json
+{
+  "content": [
+    {
+      "id": 1,
+      "title": "Study Spring Boot",
+      "description": "Practice pagination",
+      "completed": false,
+      "createdAt": "2026-12-09T10:00:00"
+    }
+  ],
+  "totalElements": 1,
+  "totalPages": 1,
+  "size": 10,
+  "number": 0,
+  "first": true,
+  "last": true
+}
+```
 
-## Author
-Shrutika Shingane
+## Test
+Run `mvn test` from the project directory, or run `TodoapiApplicationTests.java` from your IDE.
